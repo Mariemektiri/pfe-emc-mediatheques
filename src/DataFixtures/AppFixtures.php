@@ -262,11 +262,12 @@ final class AppFixtures extends Fixture
                 ->setStatus(Reservation::STATUS_WAITING));
         }
 
-        $heldCopy = $copiesByWork[192][0];
+        $heldCopy = $copiesByWork[192][0]->setStatus(Copy::STATUS_RESERVED);
         $manager->persist((new Reservation())
             ->setWork($heldCopy->getEdition()->getWork())
             ->setMember($members[7])
             ->setPickupSite($heldCopy->getSite())
+            ->setAssignedCopy($heldCopy)
             ->setRequestedAt($reference->modify('-4 days'))
             ->setStatus(Reservation::STATUS_HELD)
             ->setHeldUntil($reference->modify('+1 day')));

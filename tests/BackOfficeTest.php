@@ -37,6 +37,11 @@ final class BackOfficeTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', $pluralLabel);
 
+        if (in_array($slug, ['loan', 'reservation', 'penalty', 'transfer'], true)) {
+            self::assertSelectorExists('a[href="/admin/circulation"]');
+            return;
+        }
+
         $client->request('GET', '/admin/'.$slug.'/new');
 
         self::assertResponseIsSuccessful();

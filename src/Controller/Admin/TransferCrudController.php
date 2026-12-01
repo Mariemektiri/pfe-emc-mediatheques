@@ -7,13 +7,14 @@ namespace App\Controller\Admin;
 use App\Entity\Transfer;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 
-final class TransferCrudController extends AbstractCrudController
+final class TransferCrudController extends CirculationRecordCrudController
 {
+    protected const WORKFLOW_TYPE = 'transfer';
+
     public static function getEntityFqcn(): string
     {
         return Transfer::class;

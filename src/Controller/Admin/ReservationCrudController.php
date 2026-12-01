@@ -7,17 +7,19 @@ namespace App\Controller\Admin;
 use App\Entity\Reservation;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 
-final class ReservationCrudController extends AbstractCrudController
+final class ReservationCrudController extends CirculationRecordCrudController
 {
+    protected const WORKFLOW_TYPE = 'reservation';
+
     private const STATUSES = [
         'En attente' => Reservation::STATUS_WAITING,
+        'En transfert' => Reservation::STATUS_IN_TRANSFER,
         'Mise de côté' => Reservation::STATUS_HELD,
         'Honorée' => Reservation::STATUS_FULFILLED,
         'Annulée' => Reservation::STATUS_CANCELLED,
@@ -49,10 +51,12 @@ final class ReservationCrudController extends AbstractCrudController
             ->setChoices(self::STATUSES)
             ->renderAsBadges([
                 Reservation::STATUS_WAITING => 'warning',
+                Reservation::STATUS_IN_TRANSFER => 'info',
                 Reservation::STATUS_HELD => 'primary',
                 Reservation::STATUS_FULFILLED => 'success',
             ]);
         yield DateTimeField::new('heldUntil', 'Mise de côté jusqu’au')->setRequired(false)->setFormTypeOption('input', 'datetime_immutable');
+        yield AssociationField::new('assignedCopy', 'Exemplaire attribué');
     }
 
     public function configureFilters(Filters $filters): Filters

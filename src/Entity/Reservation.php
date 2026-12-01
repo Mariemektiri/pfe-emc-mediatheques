@@ -9,12 +9,14 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'library_reservation')]
+#[ORM\UniqueConstraint(name: 'uniq_reservation_assigned_copy', columns: ['assigned_copy_id'])]
 #[ORM\Index(name: 'idx_reservation_queue', columns: ['work_id', 'status', 'requested_at'])]
 #[ORM\Index(name: 'idx_reservation_member', columns: ['member_id'])]
 #[ORM\Index(name: 'idx_reservation_pickup_site', columns: ['pickup_site_id'])]
 class Reservation
 {
     public const STATUS_WAITING = 'waiting';
+    public const STATUS_IN_TRANSFER = 'in_transfer';
     public const STATUS_HELD = 'held';
     public const STATUS_FULFILLED = 'fulfilled';
     public const STATUS_CANCELLED = 'cancelled';
@@ -49,6 +51,7 @@ class Reservation
     #[Assert\Length(max: 20)]
     #[Assert\Choice([
         self::STATUS_WAITING,
+        self::STATUS_IN_TRANSFER,
         self::STATUS_HELD,
         self::STATUS_FULFILLED,
         self::STATUS_CANCELLED,
@@ -58,6 +61,10 @@ class Reservation
 
     #[ORM\Column(name: 'held_until', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $heldUntil = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(name: 'assigned_copy_id', nullable: true)]
+    private ?Copy $assignedCopy = null;
 
     public function getId(): ?int
     {
@@ -127,6 +134,18 @@ class Reservation
     public function getHeldUntil(): ?\DateTimeImmutable
     {
         return $this->heldUntil;
+    }
+
+    public function getAssignedCopy(): ?Copy
+    {
+        return $this->assignedCopy;
+    }
+
+    public function setAssignedCopy(?Copy $assignedCopy): self
+    {
+        $this->assignedCopy = $assignedCopy;
+
+        return $this;
     }
 
     public function setHeldUntil(?\DateTimeImmutable $heldUntil): self

@@ -18,6 +18,7 @@ class Copy
 {
     public const STATUS_AVAILABLE = 'available';
     public const STATUS_ON_LOAN = 'on_loan';
+    public const STATUS_RESERVED = 'reserved';
     public const STATUS_IN_TRANSFER = 'in_transfer';
     public const STATUS_LOST = 'lost';
     public const STATUS_DAMAGED = 'damaged';
@@ -48,6 +49,7 @@ class Copy
     #[Assert\Choice([
         self::STATUS_AVAILABLE,
         self::STATUS_ON_LOAN,
+        self::STATUS_RESERVED,
         self::STATUS_IN_TRANSFER,
         self::STATUS_LOST,
         self::STATUS_DAMAGED,

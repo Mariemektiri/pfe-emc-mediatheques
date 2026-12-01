@@ -7,14 +7,15 @@ namespace App\Controller\Admin;
 use App\Entity\Loan;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\NullFilter;
 
-final class LoanCrudController extends AbstractCrudController
+final class LoanCrudController extends CirculationRecordCrudController
 {
+    protected const WORKFLOW_TYPE = 'loan';
+
     public static function getEntityFqcn(): string
     {
         return Loan::class;

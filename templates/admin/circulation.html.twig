@@ -1,0 +1,112 @@
+{% import _self as fields %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Circulation du réseau</title>
+    <style>
+        :root { font: 100%/1.5 system-ui, sans-serif; color: #1c2734; background: #f4f6fa; }
+        body { max-width: 65rem; margin: auto; padding: 1.5rem; }
+        a { color: #244b8a; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+        form { margin: 0; padding: 1rem; background: white; border: 1px solid #cdd6e4; border-radius: .5rem; }
+        h2 { font-size: 1.15rem; margin-top: 0; }
+        label { display: block; margin: .6rem 0; }
+        input, select, button { display: block; max-width: 100%; font: inherit; padding: .35rem; }
+        button { margin-top: .7rem; border: 1px solid #244b8a; border-radius: .3rem; background: #244b8a; color: white; cursor: pointer; }
+        .notice { padding: .7rem; background: #e1f2e8; }
+        .error { background: #ffebeb; }
+    </style>
+</head>
+<body>
+<nav><a href="{{ path('admin') }}">Retour au back-office</a></nav>
+<h1>Circulation</h1>
+{% for message in app.flashes('circulation_success') %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+{% for message in app.flashes('circulation_error') %}<p class="notice error" role="alert">{{ message }}</p>{% endfor %}
+<main class="grid">
+    <form method="post" action="{{ path('admin_circulation') }}">
+        <h2>Nouveau prêt</h2>
+        {{ fields.token() }}
+        {{ fields.barcode() }}
+        {{ fields.email() }}
+        <button name="operation" value="checkout">Prêter</button>
+    </form>
+    <form method="post" action="{{ path('admin_circulation') }}">
+        <h2>Retour ou prolongation</h2>
+        {{ fields.token() }}
+        {{ fields.records('Prêt en cours', loans, 'loan', selectedType, selectedId) }}
+        {{ fields.condition('État au retour') }}
+        <button name="operation" value="return">Clôturer le prêt</button>
+        <button name="operation" value="renew">Prolonger</button>
+    </form>
+    <form method="post" action="{{ path('admin_circulation') }}">
+        <h2>Nouvelle réservation</h2>
+        {{ fields.token() }}
+        <label>Œuvre <select name="work" required>
+            <option value="">Choisir une œuvre</option>
+            {% for work in works %}<option value="{{ work.id }}">{{ work.title }}</option>{% endfor %}
+        </select></label>
+        {{ fields.email() }}
+        {{ fields.sites('Site de retrait', sites) }}
+        <button name="operation" value="reserve">Réserver</button>
+    </form>
+    <form method="post" action="{{ path('admin_circulation') }}">
+        <h2>Annuler une réservation</h2>
+        {{ fields.token() }}
+        {{ fields.records('Réservation active', reservations, 'reservation', selectedType, selectedId) }}
+        <button name="operation" value="cancel">Annuler la réservation</button>
+    </form>
+    <form method="post" action="{{ path('admin_circulation') }}">
+        <h2>Envoyer un exemplaire</h2>
+        {{ fields.token() }}
+        {{ fields.barcode() }}
+        {{ fields.sites('Destination', sites) }}
+        <button name="operation" value="send">Démarrer le transfert</button>
+    </form>
+    <form method="post" action="{{ path('admin_circulation') }}">
+        <h2>Recevoir un exemplaire</h2>
+        {{ fields.token() }}
+        {{ fields.records('Transfert en cours', transfers, 'transfer', selectedType, selectedId) }}
+        <button name="operation" value="receive">Confirmer la réception</button>
+    </form>
+    <form method="post" action="{{ path('admin_circulation') }}">
+        <h2>Signaler ou restaurer un exemplaire</h2>
+        {{ fields.token() }}
+        {{ fields.barcode() }}
+        {{ fields.condition('Nouvel état') }}
+        <button name="operation" value="condition">Mettre à jour l’état</button>
+    </form>
+    <form method="post" action="{{ path('admin_circulation') }}">
+        <h2>Régler une pénalité</h2>
+        {{ fields.token() }}
+        <label>Pénalité <select name="record" required>
+            <option value="">Choisir une pénalité</option>
+            {% for penalty in penalties %}
+                <option value="{{ penalty.id }}" {{ selectedType == 'penalty' and selectedId == penalty.id ? 'selected' }}>{{ penalty.loan.member }} · {{ penalty.reason }} · {{ (penalty.amountCents / 100)|number_format(2, ',', ' ') }} MAD</option>
+            {% endfor %}
+        </select></label>
+        <button name="operation" value="settle">Enregistrer le règlement</button>
+    </form>
+</main>
+</body>
+</html>
+
+{% macro token() %}<input type="hidden" name="_token" value="{{ csrf_token('circulation') }}">{% endmacro %}
+{% macro barcode() %}<label>Code-barres <input name="barcode" maxlength="32" required></label>{% endmacro %}
+{% macro email() %}<label>Adresse de l’adhérent <input name="email" type="email" maxlength="180" required></label>{% endmacro %}
+{% macro sites(label, sites) %}
+    <label>{{ label }} <select name="site" required><option value="">Choisir un site</option>
+        {% for site in sites %}<option value="{{ site.id }}">{{ site.name }}</option>{% endfor %}
+    </select></label>
+{% endmacro %}
+{% macro records(label, records, type, selectedType, selectedId) %}
+    <label>{{ label }} <select name="record" required><option value="">Choisir dans la liste</option>
+        {% for record in records %}<option value="{{ record.id }}" {{ type == selectedType and record.id == selectedId ? 'selected' }}>{{ record }}</option>{% endfor %}
+    </select></label>
+{% endmacro %}
+{% macro condition(label) %}
+    <label>{{ label }} <select name="condition">
+        <option value="available">Disponible</option><option value="damaged">Abîmé</option><option value="lost">Perdu</option>
+    </select></label>
+{% endmacro %}
