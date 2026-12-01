@@ -3,8 +3,15 @@
 {% block title %}Espace adhérent · Médiathèques d’Agadir{% endblock %}
 
 {% block content %}
-    <h1>Espace adhérent</h1>
-    <p class="lead">{{ member.firstName }} {{ member.lastName }} · {{ member.subscriptionPlan.name }} · {{ member.homeSite.name }}</p>
+    <header class="page-banner">
+        <h1>Espace adhérent</h1>
+        <p>{{ member.firstName }} {{ member.lastName }} · {{ member.subscriptionPlan.name }} · {{ member.homeSite.name }}</p>
+    </header>
+    <nav class="section-links" aria-label="Dans votre espace">
+        <a href="#prets">Prêts en cours</a>
+        <a href="#reservations">Réservations</a>
+        <a href="#historique">Historique</a>
+    </nav>
 
     <section class="panel detail-section" id="prets" aria-labelledby="titre-prets">
         <h2 id="titre-prets">Prêts en cours</h2>

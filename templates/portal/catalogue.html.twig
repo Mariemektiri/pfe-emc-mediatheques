@@ -1,15 +1,32 @@
 {% extends 'portal/base.html.twig' %}
 
 {% block title %}Catalogue · Médiathèques d’Agadir{% endblock %}
+{% block main_class %}catalogue-page{% endblock %}
 
 {% block content %}
-    <h1>Catalogue des médiathèques</h1>
-    <p class="lead">Livres, bandes dessinées et DVD à Talborjt et Hay Mohammadi.</p>
+    {% set showHero = search is empty and type is empty and page == 1 %}
+    {% if showHero %}
+        <section class="catalogue-hero" aria-labelledby="catalogue-title">
+            <div class="hero-copy">
+                <p class="eyebrow">Talborjt <span aria-hidden="true">·</span> Hay Mohammadi</p>
+                <h1 id="catalogue-title">Catalogue des médiathèques</h1>
+                <p>Découvrez les livres, bandes dessinées et DVD à emprunter dans les deux médiathèques d’Agadir.</p>
+            </div>
+            <div class="hero-visual">
+                <img class="hero-image" src="{{ asset('media/mediatheque-agadir.webp') }}" width="1448" height="1086" alt="" fetchpriority="high">
+            </div>
+        </section>
+    {% else %}
+        <h1 class="compact-title" id="catalogue-title">Catalogue des médiathèques</h1>
+    {% endif %}
 
-    <form class="search-box" role="search" method="get" action="{{ path('app_catalogue') }}">
-        <div>
-            <label for="q">Titre, nom d’un contributeur, éditeur ou ISBN</label>
-            <input name="q" id="q" maxlength="180" type="search" value="{{ search }}">
+    <form class="search-box{{ showHero ? ' search-box-overlay' : '' }}" role="search" aria-label="Rechercher dans le catalogue" method="get" action="{{ path('app_catalogue') }}">
+        <div class="search-field">
+            <label for="q">Rechercher dans le catalogue</label>
+            <div class="search-input">
+                <span class="search-icon" aria-hidden="true"></span>
+                <input name="q" id="q" maxlength="180" type="search" value="{{ search }}" placeholder="Titre, auteur, ISBN…">
+            </div>
         </div>
         <div>
             <label for="type">Type de document</label>
@@ -20,31 +37,38 @@
                 {% endfor %}
             </select>
         </div>
-        <button class="button" type="submit">Rechercher</button>
+        <button class="button search-submit" type="submit">Rechercher <span aria-hidden="true">→</span></button>
     </form>
 
-    <div class="section-heading">
-        <h2>{% if search %}Résultats pour « {{ search }} »{% else %}Œuvres du catalogue{% endif %}</h2>
-        <p class="muted">{{ resultCount }} {{ resultCount > 1 ? 'œuvres' : 'œuvre' }}</p>
+    <div class="section-heading catalogue-heading" id="resultats">
+        <h2>{% if search is not empty %}Résultats pour « {{ search }} »{% else %}Œuvres du catalogue{% endif %}</h2>
+        <div class="result-details">
+            <p class="muted">{{ resultCount }} {{ resultCount > 1 ? 'œuvres' : 'œuvre' }}</p>
+            {% if search is not empty or type is not empty %}<a href="{{ path('app_catalogue') }}">Effacer les filtres</a>{% endif %}
+        </div>
     </div>
 
     {% if resultCount %}
         <div class="grid catalogue-grid">
             {% for work in works %}
-                <article class="panel work-card">
-                    <span class="tag">{{ types[work.type] }}</span>
-                    <h3><a href="{{ path('app_catalogue_work', {id: work.id}) }}">{{ work.title }}</a></h3>
+                <article class="work-card work-card-{{ work.type }}">
+                    <div class="work-art" aria-hidden="true"><span class="media-shape"></span></div>
+                    <div class="work-caption">
+                        <span class="tag">{{ types[work.type] }}</span>
+                        <h3><a href="{{ path('app_catalogue_work', {id: work.id}) }}" class="work-link">{{ work.title }}</a></h3>
+                        <span class="work-arrow" aria-hidden="true">↗</span>
+                    </div>
                 </article>
             {% endfor %}
         </div>
         {% if lastPage > 1 %}
             <nav class="pagination" aria-label="Pagination du catalogue">
                 {% if page > 1 %}
-                    <a href="{{ path('app_catalogue', {q: search, type: type, page: page - 1}) }}" rel="prev">Précédente</a>
+                    <a href="{{ path('app_catalogue', {q: search, type: type, page: page - 1}) }}" rel="prev"><span aria-hidden="true">←</span> Précédente</a>
                 {% endif %}
                 <span>Page {{ page }} sur {{ lastPage }}</span>
                 {% if page < lastPage %}
-                    <a href="{{ path('app_catalogue', {q: search, type: type, page: page + 1}) }}" rel="next">Suivante</a>
+                    <a href="{{ path('app_catalogue', {q: search, type: type, page: page + 1}) }}" rel="next">Suivante <span aria-hidden="true">→</span></a>
                 {% endif %}
             </nav>
         {% endif %}

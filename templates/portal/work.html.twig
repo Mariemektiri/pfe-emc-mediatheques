@@ -3,9 +3,11 @@
 {% block title %}{{ work.title }} · Médiathèques d’Agadir{% endblock %}
 
 {% block content %}
-    <a class="back-link" href="{{ path('app_catalogue') }}">Revenir au catalogue</a>
-    <h1>{{ work.title }}</h1>
-    <p><span class="tag">{{ type }}</span></p>
+    <a class="back-link" href="{{ path('app_catalogue') }}"><span aria-hidden="true">←</span> Revenir au catalogue</a>
+    <header class="page-banner">
+        <span class="tag">{{ type }}</span>
+        <h1>{{ work.title }}</h1>
+    </header>
 
     {% if credits %}
         {% set roles = {author: 'Auteur', translator: 'Traduction', illustrator: 'Illustration', director: 'Réalisation'} %}
@@ -21,18 +23,18 @@
 
     <section class="detail-section" aria-labelledby="editions">
         <h2 id="editions">Éditions et disponibilités</h2>
-        <div class="grid">
+        <div class="grid edition-grid">
             {% for edition in editions %}
                 <article class="panel">
                     {% if edition.coverUrl is defined and edition.coverUrl %}
                         <img class="cover" src="{{ edition.coverUrl }}" alt="" loading="lazy" referrerpolicy="no-referrer">
                     {% endif %}
-                    <h3>{{ edition.publisher }} · {{ edition.publicationYear }}</h3>
+                    <h3 class="edition-title">{{ edition.publisher }} · {{ edition.publicationYear }}</h3>
                     <p class="muted">{{ edition.language }}{% if edition.isbn %} · ISBN {{ edition.isbn }}{% endif %}</p>
                     {% for row in copiesByEdition[edition.id]|default([]) %}
                         <div class="edition-copy">
-                            <strong>{{ row.siteName }}</strong><br>
-                            {{ row.available }} {{ row.available > 1 ? 'disponibles' : 'disponible' }} sur {{ row.copies }}
+                            <strong>{{ row.siteName }}</strong>
+                            <span class="availability {{ row.available ? 'has-stock' : '' }}">{{ row.available }} {{ row.available > 1 ? 'disponibles' : 'disponible' }} sur {{ row.copies }}</span>
                         </div>
                     {% else %}
                         <p class="muted">Aucun exemplaire enregistré.</p>
