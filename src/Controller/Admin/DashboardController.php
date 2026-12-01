@@ -120,6 +120,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToRoute('Catalogue public', 'fa fa-globe', 'app_catalogue');
 
         yield MenuItem::section('Catalogue');
+        yield MenuItem::linkToRoute('Import par ISBN', 'fa fa-cloud-arrow-down', 'admin_open_library');
         yield MenuItem::linkTo(WorkCrudController::class, 'Œuvres', 'fa fa-book');
         yield MenuItem::linkTo(EditionCrudController::class, 'Éditions', 'fa fa-layer-group');
         yield MenuItem::linkTo(CopyCrudController::class, 'Exemplaires', 'fa fa-barcode');

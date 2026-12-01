@@ -44,6 +44,11 @@ class Edition
     #[Assert\Length(max: 17)]
     private ?string $isbn = null;
 
+    #[ORM\Column(name: 'cover_url', length: 255, nullable: true)]
+    #[Assert\Url(protocols: ['https'])]
+    #[Assert\Length(max: 255)]
+    private ?string $coverUrl = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -105,6 +110,18 @@ class Edition
     public function setIsbn(?string $isbn): self
     {
         $this->isbn = $isbn;
+
+        return $this;
+    }
+
+    public function getCoverUrl(): ?string
+    {
+        return $this->coverUrl;
+    }
+
+    public function setCoverUrl(?string $coverUrl): self
+    {
+        $this->coverUrl = $coverUrl;
 
         return $this;
     }

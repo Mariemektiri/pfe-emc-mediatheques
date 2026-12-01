@@ -1,0 +1,6 @@
+framework:
+    rate_limiter:
+        open_library:
+            policy: fixed_window
+            limit: 1
+            interval: '1 second'
