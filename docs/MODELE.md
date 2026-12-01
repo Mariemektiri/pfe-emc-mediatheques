@@ -21,7 +21,9 @@ erDiagram
     CATALOG_COPY ||--o{ LIBRARY_LOAN : circule
     CATALOG_COPY ||--o{ LIBRARY_TRANSFER : change_de_site
     CATALOG_WORK ||--o{ LIBRARY_RESERVATION : fait_objet_de
+    CATALOG_COPY |o--o| LIBRARY_RESERVATION : est_attribue
     LIBRARY_LOAN ||--o{ LIBRARY_PENALTY : motive
+    LIBRARY_MEMBER |o--o| APP_ACCOUNT : est_lie
 
     LIBRARY_SITE {
         int id PK
@@ -54,6 +56,7 @@ erDiagram
         int publication_year
         varchar language
         varchar isbn UK "facultatif"
+        varchar cover_url "facultatif"
     }
 
     CATALOG_COPY {
@@ -96,6 +99,7 @@ erDiagram
         int work_id FK
         int member_id FK
         int pickup_site_id FK
+        int assigned_copy_id FK, UK "facultatif"
         datetime requested_at
         varchar status
         datetime held_until "facultatif"
@@ -118,6 +122,14 @@ erDiagram
         datetime requested_at
         datetime received_at "facultatif"
     }
+
+    APP_ACCOUNT {
+        int id PK
+        int member_id FK, UK "facultatif"
+        varchar email UK
+        varchar password
+        varchar role
+    }
 ~~~
 
 ## Choix de modélisation
@@ -129,4 +141,4 @@ erDiagram
 - **Pénalités et transferts.** Une pénalité se rattache à un prêt et enregistre son motif, son montant en centimes de dirham et sa date éventuelle de règlement. Un transfert conserve l'exemplaire concerné, les sites de départ et de réception et leurs dates, ce qui permet de retracer la circulation.
 - **Intégrité.** Les clés étrangères préservent les liens du catalogue et des opérations. Les identifiants métier uniques, dont les codes-barres et les adresses des adhérents, sont protégés par des index uniques.
 
-Au niveau 1, le back-office gère ces données. Le niveau 2 ajoutera l'application des plafonds et des durées, l'attribution des réservations, la validation des prolongations et l'application des pénalités.
+Les opérations de circulation passent par `CirculationService`. Les diagrammes [UML](UML.md) décrivent les classes et leurs interactions. Les modèles [Merise](MERISE.md) présentent les cardinalités, les tables et les traitements.
