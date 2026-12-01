@@ -1,0 +1,62 @@
+name: mediatheques
+
+services:
+    secrets:
+        image: php:8.4-apache
+        entrypoint: ["php", "/bootstrap/init-secrets.php"]
+        volumes:
+            - local_secrets:/run/mediatheques
+            - ./docker/init-secrets.php:/bootstrap/init-secrets.php:ro
+
+    db:
+        image: mysql:8.4
+        depends_on:
+            secrets:
+                condition: service_completed_successfully
+        environment:
+            MYSQL_DATABASE: mediatheques
+            MYSQL_USER: mediatheques
+            MYSQL_ROOT_HOST: localhost
+            MYSQL_PASSWORD_FILE: /run/mediatheques/mysql-password
+            MYSQL_ROOT_PASSWORD_FILE: /run/mediatheques/mysql-root-password
+        healthcheck:
+            test:
+                - CMD-SHELL
+                - >-
+                    MYSQL_PWD="$$(cat "$$MYSQL_PASSWORD_FILE")"
+                    mysql --protocol=TCP --host=127.0.0.1 --user="$$MYSQL_USER"
+                    "$$MYSQL_DATABASE" --execute="SELECT 1" >/dev/null
+            start_period: 40s
+            interval: 3s
+            timeout: 5s
+            retries: 25
+        volumes:
+            - mysql_data:/var/lib/mysql
+            - local_secrets:/run/mediatheques:ro
+
+    web:
+        build: .
+        depends_on:
+            db:
+                condition: service_healthy
+        environment:
+            APP_ENV: prod
+            APP_DEBUG: "0"
+            DB_HOST: db
+            DB_NAME: mediatheques
+            DB_USER: mediatheques
+            OPEN_LIBRARY_USER_AGENT: "${OPEN_LIBRARY_USER_AGENT:-MediathequesPFE/1.0}"
+        ports:
+            - "127.0.0.1:${MEDIATHEQUES_PORT:-8080}:80"
+        healthcheck:
+            test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1/"]
+            start_period: 30s
+            interval: 3s
+            timeout: 5s
+            retries: 15
+        volumes:
+            - local_secrets:/run/mediatheques
+
+volumes:
+    mysql_data:
+    local_secrets:
