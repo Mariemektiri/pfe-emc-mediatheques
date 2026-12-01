@@ -1,0 +1,79 @@
+{% extends 'portal/base.html.twig' %}
+
+{% block title %}Espace adhérent · Médiathèques d’Agadir{% endblock %}
+
+{% block content %}
+    <h1>Espace adhérent</h1>
+    <p class="lead">{{ member.firstName }} {{ member.lastName }} · {{ member.subscriptionPlan.name }} · {{ member.homeSite.name }}</p>
+
+    <section class="panel detail-section" id="prets" aria-labelledby="titre-prets">
+        <h2 id="titre-prets">Prêts en cours</h2>
+        {% if currentLoans %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">Œuvre</th><th scope="col">Empruntée le</th><th scope="col">Retour prévu</th><th scope="col">Prolongations</th></tr></thead>
+                    <tbody>
+                    {% for loan in currentLoans %}
+                        {% set work = loan.copy.edition.work %}
+                        <tr>
+                            <td><a href="{{ path('app_catalogue_work', {id: work.id}) }}">{{ work.title }}</a></td>
+                            <td>{{ loan.borrowedAt|date('d/m/Y', 'Africa/Casablanca') }}</td>
+                            <td>{{ loan.dueAt|date('d/m/Y', 'Africa/Casablanca') }}</td>
+                            <td>{{ loan.renewalCount }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="muted">Aucun prêt en cours.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel detail-section" id="reservations" aria-labelledby="titre-reservations">
+        <h2 id="titre-reservations">Réservations</h2>
+        {% set statuses = {waiting: 'En attente', in_transfer: 'En transfert', held: 'Prête à retirer', fulfilled: 'Honorée', cancelled: 'Annulée', expired: 'Expirée'} %}
+        {% if reservations %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">Œuvre</th><th scope="col">Site de retrait</th><th scope="col">Statut</th><th scope="col">Retrait avant</th></tr></thead>
+                    <tbody>
+                    {% for reservation in reservations %}
+                        <tr>
+                            <td><a href="{{ path('app_catalogue_work', {id: reservation.work.id}) }}">{{ reservation.work.title }}</a></td>
+                            <td>{{ reservation.pickupSite.name }}</td>
+                            <td><span class="tag">{{ statuses[reservation.status]|default(reservation.status) }}</span></td>
+                            <td>{% if reservation.status == 'held' and reservation.heldUntil %}{{ reservation.heldUntil|date('d/m/Y H:i', 'Africa/Casablanca') }}{% else %}—{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="muted">Aucune réservation.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel detail-section" id="historique" aria-labelledby="titre-historique">
+        <h2 id="titre-historique">Historique des prêts</h2>
+        {% if loanHistory %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">Œuvre</th><th scope="col">Empruntée le</th><th scope="col">Retournée le</th></tr></thead>
+                    <tbody>
+                    {% for loan in loanHistory %}
+                        {% set work = loan.copy.edition.work %}
+                        <tr>
+                            <td><a href="{{ path('app_catalogue_work', {id: work.id}) }}">{{ work.title }}</a></td>
+                            <td>{{ loan.borrowedAt|date('d/m/Y', 'Africa/Casablanca') }}</td>
+                            <td>{{ loan.returnedAt|date('d/m/Y', 'Africa/Casablanca') }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="muted">Aucun prêt dans l’historique.</p>
+        {% endif %}
+    </section>
+{% endblock %}

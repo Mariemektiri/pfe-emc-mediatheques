@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Médiathèques d’Agadir{% endblock %}</title>
+    {% include 'portal/_styles.html.twig' %}
+</head>
+<body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="masthead">
+        <nav class="wrap" aria-label="Navigation principale">
+            <a class="brand" href="{{ path('app_home') }}">Médiathèques d’Agadir</a>
+            <div class="nav-links">
+                <a href="{{ path('app_catalogue') }}">Catalogue</a>
+                {% if app.user %}
+                    {% if is_granted('ROLE_LIBRARIAN') %}
+                        <a href="{{ path('admin') }}">Back-office</a>
+                    {% else %}
+                        <a href="{{ path('app_member_area') }}">Espace adhérent</a>
+                    {% endif %}
+                    <form action="{{ path('app_logout') }}" method="post">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                        <button class="nav-button" type="submit">Déconnexion</button>
+                    </form>
+                {% else %}
+                    <a href="{{ path('app_login') }}">Connexion</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    <main id="contenu" class="wrap main">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+        <div class="wrap">Réseau des médiathèques d’Agadir · Talborjt et Hay Mohammadi</div>
+    </footer>
+</body>
+</html>

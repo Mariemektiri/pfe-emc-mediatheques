@@ -26,7 +26,9 @@ services:
 when@dev:
     services:
         App\DataFixtures\AppFixtures: { autoconfigure: true }
+        App\DataFixtures\AccountFixtures: { autowire: true, autoconfigure: true }
 
 when@test:
     services:
         App\DataFixtures\AppFixtures: { autoconfigure: true }
+        App\DataFixtures\AccountFixtures: { autowire: true, autoconfigure: true }

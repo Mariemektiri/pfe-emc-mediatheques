@@ -1,0 +1,54 @@
+{% extends 'portal/base.html.twig' %}
+
+{% block title %}Catalogue · Médiathèques d’Agadir{% endblock %}
+
+{% block content %}
+    <h1>Catalogue des médiathèques</h1>
+    <p class="lead">Livres, bandes dessinées et DVD à Talborjt et Hay Mohammadi.</p>
+
+    <form class="search-box" role="search" method="get" action="{{ path('app_catalogue') }}">
+        <div>
+            <label for="q">Titre, nom d’un contributeur, éditeur ou ISBN</label>
+            <input name="q" id="q" maxlength="180" type="search" value="{{ search }}">
+        </div>
+        <div>
+            <label for="type">Type de document</label>
+            <select id="type" name="type">
+                <option value="">Tous les types</option>
+                {% for value, label in types %}
+                    <option value="{{ value }}"{% if type == value %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="button" type="submit">Rechercher</button>
+    </form>
+
+    <div class="section-heading">
+        <h2>{% if search %}Résultats pour « {{ search }} »{% else %}Œuvres du catalogue{% endif %}</h2>
+        <p class="muted">{{ resultCount }} {{ resultCount > 1 ? 'œuvres' : 'œuvre' }}</p>
+    </div>
+
+    {% if resultCount %}
+        <div class="grid catalogue-grid">
+            {% for work in works %}
+                <article class="panel work-card">
+                    <span class="tag">{{ types[work.type] }}</span>
+                    <h3><a href="{{ path('app_catalogue_work', {id: work.id}) }}">{{ work.title }}</a></h3>
+                </article>
+            {% endfor %}
+        </div>
+        {% if lastPage > 1 %}
+            <nav class="pagination" aria-label="Pagination du catalogue">
+                {% if page > 1 %}
+                    <a href="{{ path('app_catalogue', {q: search, type: type, page: page - 1}) }}" rel="prev">Précédente</a>
+                {% endif %}
+                <span>Page {{ page }} sur {{ lastPage }}</span>
+                {% if page < lastPage %}
+                    <a href="{{ path('app_catalogue', {q: search, type: type, page: page + 1}) }}" rel="next">Suivante</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <p class="panel detail-section">Aucune œuvre ne correspond à cette recherche.</p>
+    {% endif %}
+{% endblock %}

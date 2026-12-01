@@ -1,0 +1,46 @@
+{% extends 'portal/base.html.twig' %}
+
+{% block title %}{{ work.title }} · Médiathèques d’Agadir{% endblock %}
+
+{% block content %}
+    <a class="back-link" href="{{ path('app_catalogue') }}">Revenir au catalogue</a>
+    <h1>{{ work.title }}</h1>
+    <p><span class="tag">{{ type }}</span></p>
+
+    {% if credits %}
+        {% set roles = {author: 'Auteur', translator: 'Traduction', illustrator: 'Illustration', director: 'Réalisation'} %}
+        <section class="detail-section" aria-labelledby="credits">
+            <h2 id="credits">Contributions</h2>
+            <ul class="credits">
+                {% for credit in credits %}
+                    <li><span class="muted">{{ roles[credit.role]|default(credit.role) }} · </span>{{ credit.contributor.name }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    <section class="detail-section" aria-labelledby="editions">
+        <h2 id="editions">Éditions et disponibilités</h2>
+        <div class="grid">
+            {% for edition in editions %}
+                <article class="panel">
+                    {% if edition.coverUrl is defined and edition.coverUrl %}
+                        <img class="cover" src="{{ edition.coverUrl }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                    {% endif %}
+                    <h3>{{ edition.publisher }} · {{ edition.publicationYear }}</h3>
+                    <p class="muted">{{ edition.language }}{% if edition.isbn %} · ISBN {{ edition.isbn }}{% endif %}</p>
+                    {% for row in copiesByEdition[edition.id]|default([]) %}
+                        <div class="edition-copy">
+                            <strong>{{ row.siteName }}</strong><br>
+                            {{ row.available }} {{ row.available > 1 ? 'disponibles' : 'disponible' }} sur {{ row.copies }}
+                        </div>
+                    {% else %}
+                        <p class="muted">Aucun exemplaire enregistré.</p>
+                    {% endfor %}
+                </article>
+            {% else %}
+                <p>Aucune édition enregistrée.</p>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}
