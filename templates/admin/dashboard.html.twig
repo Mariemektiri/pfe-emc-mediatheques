@@ -1,99 +1,99 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
 
-{% block content_title %}Accueil{% endblock %}
+{% block content_title %}Accueil du réseau{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-primary" href="{{ path('admin_circulation') }}">
+        <span class="fa fa-clipboard-list" aria-hidden="true"></span>
+        Gérer la circulation
+    </a>
+{% endblock %}
 
 {% block main %}
-    <div class="row g-3">
-        {% set shortcuts = [
-            {label: 'Œuvres', count: workCount, icon: 'fa-book', route: 'admin_work_index'},
-            {label: 'Exemplaires', count: copyCount, icon: 'fa-barcode', route: 'admin_copy_index'},
-            {label: 'Adhérents', count: memberCount, icon: 'fa-users', route: 'admin_member_index'},
-            {
-                label: 'Prêts en cours',
-                count: openLoanCount,
-                icon: 'fa-right-left',
-                route: 'admin_loan_index',
-                parameters: {filters: {returnedAt: 'null'}},
-            },
-        ] %}
+    {% set shortcuts = [
+        {label: 'Œuvres', count: workCount, icon: 'fa-book', route: 'admin_work_index'},
+        {label: 'Exemplaires', count: copyCount, icon: 'fa-barcode', route: 'admin_copy_index'},
+        {label: 'Adhérents', count: memberCount, icon: 'fa-users', route: 'admin_member_index'},
+        {
+            label: 'Prêts en cours',
+            count: openLoanCount,
+            icon: 'fa-right-left',
+            route: 'admin_loan_index',
+            parameters: {filters: {returnedAt: 'null'}},
+        },
+    ] %}
 
+    <section class="staff-overview" aria-label="Catalogue et circulation">
         {% for shortcut in shortcuts %}
-            <div class="col-12 col-sm-6 col-xl-3">
-                <a class="card h-100 text-reset text-decoration-none" href="{{ path(shortcut.route, shortcut.parameters|default({})) }}">
-                    <div class="card-body d-flex align-items-center justify-content-between gap-3">
-                        <div>
-                            <span class="fw-semibold">{{ shortcut.label }}</span>
-                            <strong class="d-block fs-2">{{ shortcut.count|number_format(0, ',', ' ') }}</strong>
-                        </div>
-                        <span class="fa {{ shortcut.icon }} fs-4" aria-hidden="true"></span>
-                    </div>
-                </a>
-            </div>
+            <a class="staff-overview-card" href="{{ path(shortcut.route, shortcut.parameters|default({})) }}">
+                <span class="staff-tile-icon fa {{ shortcut.icon }}" aria-hidden="true"></span>
+                <span class="staff-tile-number">{{ shortcut.count|number_format(0, ',', ' ') }}</span>
+                <span class="staff-tile-label">{{ shortcut.label }}</span>
+                <span class="staff-tile-arrow fa fa-arrow-right" aria-hidden="true"></span>
+            </a>
         {% endfor %}
-    </div>
+    </section>
 
-    <section class="card mt-4 mb-3" aria-labelledby="rotation-title">
-        <div class="card-body">
-            <h2 class="h4" id="rotation-title">Rotation du fonds</h2>
-            <p class="mb-1"><strong id="turnover-rate">{{ turnover|number_format(2, ',', ' ') }}</strong> prêts par exemplaire</p>
-            <p class="mb-0 text-muted">
+    <section class="staff-turnover" aria-labelledby="rotation-title">
+        <div>
+            <h2 id="rotation-title">Rotation du fonds</h2>
+            <p>
                 {{ periodLoanCount }} {{ periodLoanCount > 1 ? 'prêts' : 'prêt' }} du {{ periodStart|date('d/m/Y') }}
                 au {{ periodEnd|date('d/m/Y') }} pour {{ copyCount }} {{ copyCount > 1 ? 'exemplaires' : 'exemplaire' }} dans le fonds actuel.
             </p>
         </div>
+        <p class="staff-turnover-value">
+            <strong id="turnover-rate">{{ turnover|number_format(2, ',', ' ') }}</strong>
+            <span>prêts par exemplaire</span>
+        </p>
     </section>
 
-    <div class="row g-3">
-        <div class="col-12 col-lg-6">
-            <section class="card h-100" aria-labelledby="most-borrowed-title">
-                <div class="card-body">
-                    <h2 class="h4" id="most-borrowed-title">Œuvres les plus empruntées</h2>
-                    <p class="text-muted">Prêts sur les douze derniers mois.</p>
-                    {% if mostBorrowed %}
-                        <table class="table table-sm" id="most-borrowed">
-                            <thead><tr><th scope="col">Œuvre</th><th scope="col" class="text-end">Prêts</th></tr></thead>
-                            <tbody>
-                            {% for work in mostBorrowed %}
-                                <tr>
-                                    <td><a href="{{ path('app_catalogue_work', {id: work.id}) }}">{{ work.title }}</a></td>
-                                    <td class="text-end">{{ work.loans }}</td>
-                                </tr>
-                            {% endfor %}
-                            </tbody>
-                        </table>
-                    {% else %}
-                        <p>Aucun emprunt sur la période.</p>
+    <div class="staff-stats">
+        <section class="staff-stat-panel" aria-labelledby="most-borrowed-title">
+            <div class="staff-stat-heading">
+                <h2 id="most-borrowed-title">Œuvres les plus empruntées</h2>
+                <p>Prêts sur les douze derniers mois.</p>
+            </div>
+            {% if mostBorrowed %}
+                <table class="staff-ranking" id="most-borrowed">
+                    <thead><tr><th scope="col">Œuvre</th><th scope="col">Prêts</th></tr></thead>
+                    <tbody>
+                    {% for work in mostBorrowed %}
+                        <tr>
+                            <td><a href="{{ path('app_catalogue_work', {id: work.id}) }}">{{ work.title }}</a></td>
+                            <td>{{ work.loans }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="staff-stat-empty">Aucun emprunt sur la période.</p>
+            {% endif %}
+        </section>
+
+        <section class="staff-stat-panel" id="jamais-empruntees" aria-labelledby="never-borrowed-title">
+            <div class="staff-stat-heading">
+                <h2 id="never-borrowed-title">Œuvres jamais empruntées</h2>
+                <p>{{ unborrowedCount }} {{ unborrowedCount > 1 ? 'œuvres' : 'œuvre' }} dans le catalogue.</p>
+            </div>
+            {% if neverBorrowed %}
+                <ul class="staff-unborrowed" id="never-borrowed">
+                    {% for work in neverBorrowed %}
+                        <li><a href="{{ path('app_catalogue_work', {id: work.id}) }}">{{ work.title }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            {% if unborrowedLastPage > 1 %}
+                <nav class="staff-stat-pagination" aria-label="Pagination des œuvres jamais empruntées">
+                    {% if unborrowedPage > 1 %}
+                        <a href="{{ path('admin', {fonds: unborrowedPage - 1}) }}#jamais-empruntees" rel="prev">Précédente</a>
                     {% endif %}
-                </div>
-            </section>
-        </div>
-        <div class="col-12 col-lg-6">
-            <section class="card h-100" id="jamais-empruntees" aria-labelledby="never-borrowed-title">
-                <div class="card-body">
-                    <h2 class="h4" id="never-borrowed-title">Œuvres jamais empruntées</h2>
-                    <p class="text-muted">{{ unborrowedCount }} {{ unborrowedCount > 1 ? 'œuvres' : 'œuvre' }} dans le catalogue.</p>
-                    {% if neverBorrowed %}
-                        <ul class="list-group list-group-flush mb-3" id="never-borrowed">
-                            {% for work in neverBorrowed %}
-                                <li class="list-group-item px-0">
-                                    <a href="{{ path('app_catalogue_work', {id: work.id}) }}">{{ work.title }}</a>
-                                </li>
-                            {% endfor %}
-                        </ul>
+                    <span>Page {{ unborrowedPage }} sur {{ unborrowedLastPage }}</span>
+                    {% if unborrowedPage < unborrowedLastPage %}
+                        <a href="{{ path('admin', {fonds: unborrowedPage + 1}) }}#jamais-empruntees" rel="next">Suivante</a>
                     {% endif %}
-                    {% if unborrowedLastPage > 1 %}
-                        <nav class="d-flex gap-3 align-items-center flex-wrap" aria-label="Pagination des œuvres jamais empruntées">
-                            {% if unborrowedPage > 1 %}
-                                <a href="{{ path('admin', {fonds: unborrowedPage - 1}) }}#jamais-empruntees" rel="prev">Précédente</a>
-                            {% endif %}
-                            <span>Page {{ unborrowedPage }} sur {{ unborrowedLastPage }}</span>
-                            {% if unborrowedPage < unborrowedLastPage %}
-                                <a href="{{ path('admin', {fonds: unborrowedPage + 1}) }}#jamais-empruntees" rel="next">Suivante</a>
-                            {% endif %}
-                        </nav>
-                    {% endif %}
-                </div>
-            </section>
-        </div>
+                </nav>
+            {% endif %}
+        </section>
     </div>
 {% endblock %}

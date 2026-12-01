@@ -1,38 +1,14 @@
-<!doctype html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Import par ISBN · Réseau des médiathèques</title>
-    <style>
-        :root { color-scheme: light; color: #172b26; background: #f2f6f3; font: 16px/1.6 system-ui, sans-serif; }
-        body { margin: 0; }
-        main { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-        h1, h2, h3 { line-height: 1.2; margin-top: 0; }
-        h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: .5rem; }
-        h2 { margin-top: 2rem; }
-        a { color: #185841; }
-        .back { display: inline-block; margin-bottom: 1.5rem; }
-        .card { margin: 1rem 0; padding: 1.25rem; background: white; border: 1px solid #cddbd2; border-radius: .6rem; }
-        .notice { display: block; margin: .75rem 0; padding: .6rem .8rem; border-left: .25rem solid #37856a; background: #e4f4eb; }
-        .notice.error { border-color: #a63d2c; background: #faeae4; }
-        textarea, input:not([type=checkbox]), select { box-sizing: border-box; display: block; width: 100%; padding: .5rem .65rem; margin-top: .25rem; border: 1px solid #8ca398; border-radius: .3rem; font: inherit; background: white; color: inherit; }
-        textarea { resize: vertical; }
-        label { font-weight: 600; }
-        label input, label select, label textarea { font-weight: 400; }
-        .fields { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); margin-top: .75rem; }
-        button { margin-top: 1rem; padding: .55rem 1rem; border: 1px solid #185841; border-radius: .35rem; font: inherit; font-weight: 600; background: #185841; color: white; cursor: pointer; }
-        .cover { display: flex; gap: 1rem; align-items: center; margin: .75rem 0; }
-        .cover img { width: 4rem; height: auto; }
-        .selection { display: block; margin: .75rem 0; }
-        .source { color: #476158; margin: .5rem 0 0; }
-    </style>
-</head>
-<body>
-<main>
-    <a href="{{ path('admin') }}" class="back">Retour à l’administration</a>
-    <h1>Import par ISBN</h1>
-    <p>Retrouvez une édition ou un lot de dix éditions, vérifiez les données proposées et confirmez les fiches à ajouter.</p>
+{% extends 'portal/base.html.twig' %}
+
+{% block title %}Import par ISBN · Médiathèques d’Agadir{% endblock %}
+{% block main_class %}import-page{% endblock %}
+
+{% block content %}
+    <header class="page-banner workflow-intro">
+        <a href="{{ path('admin') }}" class="back-link"><span aria-hidden="true">←</span> Retour à l’administration</a>
+        <h1>Import par ISBN</h1>
+        <p>Recherchez jusqu’à dix éditions sur Open Library et vérifiez les fiches avant de les ajouter au catalogue.</p>
+    </header>
 
     {% for success in app.flashes('success') %}
         <p role="status" class="notice">{{ success }}</p>
@@ -43,18 +19,18 @@
         </ul>
     {% endif %}
 
-    <form method="post" class="card">
+    <form id="isbn-lookup" method="post" class="panel import-form">
         <input type="hidden" name="action" value="lookup">
         <input type="hidden" name="_token" value="{{ csrf_token('open_library_lookup') }}">
         <label for="isbns">ISBN à rechercher</label>
         <textarea name="isbns" id="isbns" rows="4" maxlength="500" required aria-describedby="isbn-help" placeholder="9780140328721">{{ rawInput }}</textarea>
-        <div id="isbn-help">Un ISBN par ligne ou des ISBN séparés par des virgules. Les formats ISBN-10 et ISBN-13 sont acceptés.</div>
-        <button type="submit">Rechercher sur Open Library</button>
+        <div id="isbn-help" class="import-help">Un ISBN par ligne ou des ISBN séparés par des virgules. Les formats ISBN-10 et ISBN-13 sont acceptés.</div>
+        <button class="button" type="submit">Rechercher sur Open Library</button>
     </form>
 
     {% if books %}
         <h2>Aperçu des fiches</h2>
-        <form method="post">
+        <form id="isbn-import" method="post" class="import-results">
             <input type="hidden" name="action" value="import">
             <input type="hidden" name="_token" value="{{ csrf_token('open_library_import') }}">
             <input type="hidden" name="draft" value="{{ draftToken }}">
@@ -62,7 +38,7 @@
             {% for isbn, book in books %}
                 {% set local = existing[isbn]|default(null) %}
                 {% set fields = edits[isbn]|default({}) %}
-                <section class="card">
+                <section class="panel detail-section">
                     <h3>ISBN {{ isbn }}</h3>
                     {% if local %}
                         <p class="notice">Le catalogue contient déjà « {{ local.title }} », chez {{ local.publisher }}. La fiche existante sera conservée.</p>
@@ -74,12 +50,12 @@
                     {% else %}
                         {% set canImport = true %}
                         {% if book.coverUrl %}
-                            <div class="cover">
+                            <div class="import-preview">
                                 <img src="{{ book.coverUrl }}" loading="lazy" referrerpolicy="no-referrer" alt="Couverture proposée par Open Library">
                                 <div>{{ book.title|default('Titre à renseigner') }}</div>
                             </div>
                         {% endif %}
-                        <label class="selection">
+                        <label class="import-selection">
                             <input type="checkbox" name="selected[]" value="{{ isbn }}" {{ isbn in selected ? 'checked' }}>
                             Ajouter cette édition
                         </label>
@@ -97,7 +73,7 @@
                         {% else %}
                             <input type="hidden" name="edits[{{ isbn }}][work]" value="new">
                         {% endif %}
-                        <div class="fields">
+                        <div class="import-fields">
                             <label>Titre de la nouvelle œuvre
                                 <input name="edits[{{ isbn }}][title]" maxlength="255" value="{{ fields.title is defined ? fields.title : book.title }}">
                             </label>
@@ -115,15 +91,13 @@
                             </label>
                         </div>
                     {% endif %}
-                    <p class="source"><a href="https://openlibrary.org/isbn/{{ isbn }}" rel="noreferrer">Consulter la fiche sur Open Library</a></p>
+                    <p class="import-help"><a href="https://openlibrary.org/isbn/{{ isbn }}" rel="noreferrer">Consulter la fiche sur Open Library</a></p>
                 </section>
             {% endfor %}
             {% if canImport %}
                 <p>Complétez l’éditeur et l’année de chaque édition sélectionnée. La mention « und » indique une langue indéterminée. Le titre est indispensable pour créer une œuvre.</p>
-                <button type="submit">Confirmer l’import sélectionné</button>
+                <button class="button" type="submit">Confirmer l’import sélectionné</button>
             {% endif %}
         </form>
     {% endif %}
-</main>
-</body>
-</html>
+{% endblock %}

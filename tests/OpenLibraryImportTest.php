@@ -61,7 +61,7 @@ final class OpenLibraryImportTest extends WebTestCase
             self::assertResponseIsSuccessful();
             $lookup = [
                 'action' => 'lookup',
-                '_token' => $crawler->filter('form.card input[name="_token"]')->attr('value'),
+                '_token' => $crawler->filter('#isbn-lookup input[name="_token"]')->attr('value'),
                 'isbns' => self::ISBN."\n".self::MISSING_ISBN,
             ];
             $client->request('POST', self::ROUTE, $lookup);
@@ -73,7 +73,7 @@ final class OpenLibraryImportTest extends WebTestCase
 
             $client->request('POST', self::ROUTE, [
                 'action' => 'import',
-                '_token' => $crawler->filter('form:not(.card) input[name="_token"]')->attr('value'),
+                '_token' => $crawler->filter('#isbn-import input[name="_token"]')->attr('value'),
                 'draft' => $crawler->filter('input[name="draft"]')->attr('value'),
                 'selected' => [self::ISBN],
                 'edits' => [
