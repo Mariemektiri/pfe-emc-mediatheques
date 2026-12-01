@@ -24,3 +24,15 @@ php -d date.timezone=Africa/Casablanca -S 127.0.0.1:8000 -t public
 Ouvrez [le back-office local](http://127.0.0.1:8000/admin). Depuis le catalogue, une œuvre peut avoir plusieurs éditions et chaque édition peut avoir des exemplaires sur les deux sites. Les prêts en cours ont une date de retour vide. Le jeu de démonstration est daté du 1er décembre 2026.
 
 La commande `doctrine:fixtures:load` remplace les données de la base configurée. Utilisez-la sur une base dédiée à la démonstration.
+
+## Vérifier le niveau 1
+
+Les tests utilisent la base MySQL distincte `mediatheques_test`. Créez-la avec votre compte d’administration MySQL et donnez-y les droits de migration et d’écriture à l’utilisateur de test. Copiez `.env.local` vers `.env.test.local` et adaptez les identifiants de test au besoin. Gardez `mediatheques` comme nom de base dans l’URL. Doctrine y ajoute le suffixe `_test` dans l’environnement de test.
+
+```sh
+php bin/console doctrine:migrations:migrate --env=test --no-interaction
+php bin/console doctrine:fixtures:load --env=test --no-interaction
+php bin/phpunit
+```
+
+La suite vérifie la répartition du catalogue, la cohérence entre prêts et exemplaires, les transferts, les douze écrans de gestion et le cycle de création, modification et suppression d’un site.
