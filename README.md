@@ -2,6 +2,14 @@
 
 Sujet 4 du PFE Challenge EMC. L’application gère le catalogue, les adhésions et la circulation des exemplaires entre deux médiathèques de quartier.
 
+## Aperçu de l’application
+
+[![Catalogue public des médiathèques d’Agadir avec recherche par titre et format](docs/images/catalogue.png)](docs/images/catalogue.png)
+
+| Espace adhérent | Tableau de bord du personnel |
+| --- | --- |
+| [![Prêts et réservations d’un compte de démonstration](docs/images/espace-adherent.png)](docs/images/espace-adherent.png) | [![Statistiques de circulation et navigation du back-office](docs/images/back-office.png)](docs/images/back-office.png) |
+
 ## Fonctionnalités livrées
 
 | Niveau | Démonstration |
@@ -45,12 +53,24 @@ php bin/console doctrine:fixtures:load --env=test --no-interaction
 php bin/phpunit
 ```
 
-La suite vérifie la répartition du catalogue, les opérations de circulation, les écrans du back-office, les accès par rôle, la recherche et le parcours d’import. Les réponses Open Library sont simulées pour exécuter les tests sans réseau externe.
+Les [35 tests automatisés](tests/) vérifient la répartition du catalogue, les opérations de circulation, les écrans du back-office, les accès par rôle, la recherche et le parcours d’import. Les réponses Open Library sont simulées pour exécuter les tests sans réseau externe.
+
+## Architecture et données
+
+### Déploiement UML
+
+[![Déploiement Docker avec navigateur, Symfony, MySQL et Open Library](docs/images/architecture-uml.png)](docs/images/architecture-uml.png)
+
+[Diagrammes UML complets](docs/UML.md) avec les classes et la séquence d’un retour avec réservation.
+
+### Modèle conceptuel Merise
+
+[![Modèle conceptuel Merise du catalogue, des adhésions et de la circulation](docs/images/mcd-merise.png)](docs/images/mcd-merise.png)
+
+[Dossier Merise complet](docs/MERISE.md) avec le modèle logique et les traitements.
 
 ## Conception et limites
 
 - [Modèle de données](docs/MODELE.md) et [journal des décisions](docs/DECISIONS.md).
-- [Diagrammes UML](docs/UML.md) des classes, d’une séquence de circulation et du déploiement.
-- [Modèles Merise](docs/MERISE.md) pour les données et les traitements.
 - Les mises de côté arrivées à échéance sont libérées au traitement suivant de la file de l’œuvre. La réception physique d’un transfert se confirme dans le back-office.
 - Open Library fournit les métadonnées de l’édition. Les bibliothécaires vérifient l’aperçu, complètent les champs manquants et créent ensuite les exemplaires physiques. L’import affiche la référence locale si l’ISBN existe déjà. Pour un usage régulier, identifiez l’application en configurant `OPEN_LIBRARY_USER_AGENT` avec un contact dans l’environnement local. [Documentation de l’API](https://openlibrary.org/developers/api).

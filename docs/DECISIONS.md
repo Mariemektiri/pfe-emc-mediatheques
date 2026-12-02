@@ -24,7 +24,7 @@ Une personne peut apparaître sur plusieurs œuvres et cumuler plusieurs rôles.
 
 ### Données Open Library
 
-L’ISBN identifie la correspondance recherchée. L’aperçu propose les champs présents dans la réponse. Une réponse partielle permet de préremplir une fiche, dont les champs manquants restent à compléter par le bibliothécaire. Un ISBN déjà présent renvoie vers l’édition locale afin que les différences soient traitées dans le catalogue. L’import individuel et l’import par lot suivent la même règle.
+L’ISBN identifie la correspondance recherchée. L’aperçu propose les champs présents dans la réponse. Une réponse partielle permet de préremplir une fiche, dont les champs manquants restent à compléter par le bibliothécaire. Si l’ISBN existe déjà, l’aperçu affiche le titre et l’éditeur de la fiche locale pour aider le bibliothécaire à traiter les différences dans le catalogue. L’import individuel et l’import par lot suivent la même règle.
 
 ### Dates et montants
 
